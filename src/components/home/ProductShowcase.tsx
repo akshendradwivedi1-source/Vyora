@@ -37,7 +37,8 @@ export function ProductShowcase({ products }: ProductShowcaseProps) {
     active.packs.find((pk) => pk.id === selectedPackId) ?? active.packs[0];
 
   const handleStageBuy = () => {
-    addItem(active, activePack, 1);
+    const added = addItem(active, activePack, 1);
+    if (!added) return;
     pushToast(`${active.name} (${activePack.label}) added to your cart.`);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1600);
@@ -161,8 +162,10 @@ export function ProductShowcase({ products }: ProductShowcaseProps) {
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        addItem(product, product.packs[0], 1);
-                        pushToast(`${product.name} added to cart.`);
+                        const added = addItem(product, product.packs[0], 1);
+                        if (added) {
+                          pushToast(`${product.name} added to cart.`);
+                        }
                       }}
                       className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-heading font-bold transition hover:scale-105 cursor-pointer"
                       style={{

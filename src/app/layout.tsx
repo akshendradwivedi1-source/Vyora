@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
+import { AuthPromptModal } from "@/components/auth/AuthPromptModal";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -55,14 +56,15 @@ export default function RootLayout({
     >
       <body className="bg-grain min-h-screen bg-[#07070B] text-[#F6F6F4] antialiased selection:bg-[#C8FF2E] selection:text-[#070A05]">
         <AuthProvider>
-          <CartProvider>
-            <ToastProvider>
+          <ToastProvider>
+            <CartProvider>
               <Navbar />
               <main className="min-h-screen">{children}</main>
               <Footer />
               <CartDrawer />
-            </ToastProvider>
-          </CartProvider>
+              <AuthPromptModal />
+            </CartProvider>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

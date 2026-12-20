@@ -201,8 +201,10 @@ export default function DrinksCataloguePage() {
                     </div>
                     <button
                       onClick={() => {
-                        addItem(product, product.packs[0], 1);
-                        pushToast(`${product.name} added to cart.`);
+                        const added = addItem(product, product.packs[0], 1);
+                        if (added) {
+                          pushToast(`${product.name} added to cart.`);
+                        }
                       }}
                       className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-heading font-bold transition hover:scale-105 cursor-pointer"
                       style={{

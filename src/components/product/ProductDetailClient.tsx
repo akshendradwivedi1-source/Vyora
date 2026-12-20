@@ -47,7 +47,8 @@ export function ProductDetailClient({ product, related }: ProductDetailClientPro
     product.packs.find((p) => p.id === packId) ?? product.packs[0];
 
   const handleAdd = () => {
-    addItem(product, activePack, qty);
+    const ok = addItem(product, activePack, qty);
+    if (!ok) return;
     pushToast(`Added ${qty} × ${product.name} (${activePack.label}) to cart.`);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);

@@ -18,8 +18,9 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { totals, openCart, hydrated } = useCart();
-  const { user, profile, isAdmin } = useAuth();
+  const { totals, openCart, openAuthPrompt, hydrated } = useCart();
+  const { user, emailVerified, profile, isAdmin } = useAuth();
+  const isLoggedIn = Boolean(user && emailVerified);
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -125,14 +126,27 @@ export function Navbar() {
                 </Link>
               )}
 
-              <Link
-                href={user ? "/account" : "/auth/login"}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/90 transition hover:border-white/40 hover:bg-white/15"
-                aria-label={user ? "Account" : "Sign in"}
-                title={user ? profile?.fullName || user.email || "Account" : "Sign in"}
-              >
-                <User className="h-4 w-4" />
-              </Link>
+              {isLoggedIn ? (
+                <Link
+                  href="/account"
+                  className="flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-heading font-semibold text-white/90 transition hover:border-white/40 hover:bg-white/15"
+                  aria-label="My Account"
+                  title={profile?.fullName || user?.email || "My Account"}
+                >
+                  <User className="h-4 w-4" />
+                  <span className="hidden lg:inline">Account</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => openAuthPrompt("navbar")}
+                  className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 text-xs font-heading font-bold text-white transition hover:border-[#C8FF2E] hover:text-[#C8FF2E] cursor-pointer"
+                  aria-label="Login or Sign Up"
+                >
+                  <User className="h-3.5 w-3.5" />
+                  Login / Sign Up
+                </button>
+              )}
 
               <button
                 onClick={openCart}
@@ -199,12 +213,25 @@ export function Navbar() {
                 >
                   View Cart ({totals.totalItems})
                 </Link>
-                <Link
-                  href={user ? "/account" : "/auth/login"}
-                  className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white"
-                >
-                  {user ? "My Account" : "Sign In"}
-                </Link>
+                {isLoggedIn ? (
+                  <Link
+                    href="/account"
+                    className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white"
+                  >
+                    My Account
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openAuthPrompt("navbar");
+                    }}
+                    className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+                  >
+                    Login / Sign Up
+                  </button>
+                )}
                 {isAdmin && (
                   <Link
                     href="/admin"
