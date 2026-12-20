@@ -3,12 +3,10 @@ services:
     name: vyora-beverage-experience
     runtime: node
     plan: free
-    buildCommand: npm ci --legacy-peer-deps && npm run build
-    startCommand: npx next start -H 0.0.0.0 -p $PORT
+    buildCommand: npm ci --include=dev --legacy-peer-deps && npm run build
+    startCommand: npx next start -H 0.0.0.0 -p ${PORT:-3000}
     healthCheckPath: /auth/login
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: NODE_VERSION
         value: "22"
       - key: NEXT_PUBLIC_SITE_URL
