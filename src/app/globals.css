@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-display: var(--font-syne), "Syne", sans-serif;
+  --font-heading: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  --font-sans: var(--font-inter), "Inter", sans-serif;
+
+  --color-vyora-bg: #07070b;
+  --color-vyora-surface: #0f1017;
+  --color-vyora-lime: #c8ff2e;
+  --color-vyora-mint: #00d67d;
+  --color-vyora-berry: #ff2e88;
+  --color-vyora-violet: #8c3dff;
+  --color-vyora-mango: #ff841f;
+  --color-vyora-solar: #ffd60a;
+  --color-vyora-cyan: #00e5ff;
+  --color-vyora-cobalt: #3b82f6;
+}
+
+:root {
+  color-scheme: dark;
+  background-color: #07070b;
+  color: #f6f6f4;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #07070b;
+}
+
+body {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  background-color: #07070b;
+  color: #f6f6f4;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.font-display {
+  font-family: var(--font-syne), "Syne", sans-serif;
+}
+
+.font-heading {
+  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+}
+
+/* Custom subtle film grain overlay */
+.bg-grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+}
+
+/* Selective glassmorphism */
+.glass-panel {
+  background: rgba(15, 16, 24, 0.58);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-light {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Kinetic marquee */
+@keyframes vyora-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: vyora-marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Animated gradient shift */
+@keyframes vyora-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-slow {
+  background-size: 220% 220%;
+  animation: vyora-gradient 14s ease infinite;
+}
+
+/* Floating subtle bob */
+@keyframes vyora-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(3deg);
+  }
+}
+
+.animate-float-slow {
+  animation: vyora-float 7s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: vyora-float 9s ease-in-out 1.4s infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #07070b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 255, 46, 0.65);
+}
+
+/* Focus outlines */
+:focus-visible {
+  outline: 2px solid #c8ff2e;
+  outline-offset: 2px;
+}
