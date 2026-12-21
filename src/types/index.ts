@@ -82,6 +82,9 @@ export interface CartItem {
   themePrimary: string;
   themeSecondary: string;
   themeSurface: string;
+  creationId?: string;
+  creationName?: string;
+  creationImageUrl?: string;
 }
 
 export type OrderStatus =

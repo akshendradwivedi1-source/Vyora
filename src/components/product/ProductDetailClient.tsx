@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,6 +18,8 @@ import {
   Zap,
 } from "lucide-react";
 import { CanFallback2D } from "@/components/3d/CanFallback2D";
+import { FlavorFruitIllustration } from "@/components/home/FunkyGraphics";
+import { DancingTeddy } from "@/components/home/DancingTeddy";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatInr } from "@/lib/pricing";
@@ -39,6 +41,7 @@ export function ProductDetailClient({ product, related }: ProductDetailClientPro
   );
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [burst, setBurst] = useState(0);
 
   const { addItem } = useCart();
   const { pushToast } = useToast();
@@ -51,6 +54,7 @@ export function ProductDetailClient({ product, related }: ProductDetailClientPro
     if (!ok) return;
     pushToast(`Added ${qty} × ${product.name} (${activePack.label}) to cart.`);
     setAdded(true);
+    setBurst((b) => b + 1);
     window.setTimeout(() => setAdded(false), 1800);
   };
 
@@ -76,6 +80,12 @@ export function ProductDetailClient({ product, related }: ProductDetailClientPro
           {/* Interactive 3D Can */}
           <div className="lg:col-span-6">
             <div className="relative overflow-hidden rounded-[36px] border border-white/15 bg-black/25 backdrop-blur-sm">
+              <div className="pointer-events-none absolute left-5 top-5 z-20 animate-wiggle">
+                <FlavorFruitIllustration slug={product.slug} className="w-16 h-16 drop-shadow-[2px_3px_0px_#0F3526]" />
+              </div>
+              <div className="hidden sm:block absolute right-4 top-4 z-20">
+                <DancingTeddy mood="groove" greeting="Fresh & cold! 🧊" />
+              </div>
               <div className="h-[400px] sm:h-[500px] lg:h-[560px] flex items-center justify-center">
                 <CanCanvas
                   product={product}
@@ -217,29 +227,45 @@ export function ProductDetailClient({ product, related }: ProductDetailClientPro
                 </button>
               </div>
 
-              <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={handleAdd}
-                disabled={product.stock === 0}
-                className="flex-1 min-w-[220px] inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 font-heading text-base font-extrabold transition cursor-pointer disabled:opacity-50"
-                style={{
-                  backgroundColor: product.theme.primary,
-                  color: product.theme.textOnPrimary,
-                  boxShadow: `0 0 38px ${product.theme.glow}`,
-                }}
-              >
-                {added ? (
-                  <>
-                    <Check className="h-5 w-5" /> Added to Cart
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="h-5 w-5" />
-                    Add to Cart · {formatInr(activePack.priceInr * qty)}
-                  </>
-                )}
-              </motion.button>
+              <div className="relative flex-1 min-w-[220px]">
+                <AnimatePresence>
+                  {burst > 0 && added && (
+                    <motion.span
+                      key={burst}
+                      initial={{ opacity: 1, scale: 0.6, y: 0 }}
+                      animate={{ opacity: 0, scale: 1.8, y: -32 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.7 }}
+                      className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 text-lg"
+                    >
+                      🌸✨💖
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+                <motion.button
+                  whileHover={{ scale: 1.03, y: -1 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={handleAdd}
+                  disabled={product.stock === 0}
+                  className="w-full inline-flex items-center justify-center gap-2.5 rounded-full px-8 py-4 font-heading text-base font-extrabold transition cursor-pointer disabled:opacity-50"
+                  style={{
+                    backgroundColor: product.theme.primary,
+                    color: product.theme.textOnPrimary,
+                    boxShadow: `0 0 38px ${product.theme.glow}`,
+                  }}
+                >
+                  {added ? (
+                    <>
+                      <Check className="h-5 w-5" /> Added to Cart
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="h-5 w-5" />
+                      Add to Cart · {formatInr(activePack.priceInr * qty)}
+                    </>
+                  )}
+                </motion.button>
+              </div>
             </div>
 
             {/* Trust strip */}

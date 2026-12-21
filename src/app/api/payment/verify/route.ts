@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyPaymentSchema } from "@/lib/validation";
 import { isRazorpayServerConfigured, isSupabaseConfigured } from "@/lib/config";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { awardOrderPaidRewards } from "@/lib/rewards/engine";
 import { getDemoDb } from "@/lib/store/localDemoStore";
 
 export async function POST(req: NextRequest) {
@@ -90,6 +91,10 @@ export async function POST(req: NextRequest) {
           { error: rpcError?.message || "Order record not found." },
           { status: 404 }
         );
+      }
+
+      if (!rpcResult.already_paid) {
+        await awardOrderPaidRewards(orderId).catch(() => {});
       }
 
       return NextResponse.json({

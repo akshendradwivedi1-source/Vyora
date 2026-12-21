@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, CheckCircle2, Info, Package, ShoppingBag } from "lucide-react";
+import { ArrowRight, CheckCircle2, Info, MapPin, Package, ShoppingBag } from "lucide-react";
+import { DancingTeddy } from "@/components/home/DancingTeddy";
 import { formatInr } from "@/lib/pricing";
 import { isSupabaseConfigured } from "@/lib/config";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
@@ -63,8 +64,13 @@ export default async function OrderConfirmationPage({
     <div className="min-h-screen bg-[#07070B] pt-32 pb-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-[36px] border border-white/15 bg-[#0D0E15] p-8 sm:p-12">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#C8FF2E]/15 text-[#C8FF2E]">
-            <CheckCircle2 className="h-9 w-9" />
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#C8FF2E]/15 text-[#C8FF2E]">
+              <CheckCircle2 className="h-9 w-9" />
+            </div>
+            <div className="hidden sm:block">
+              <DancingTeddy mood="groove" greeting="Woohoo! Order locked 🌸" />
+            </div>
           </div>
 
           <h1 className="mt-6 font-display text-3xl sm:text-5xl font-extrabold text-white">
@@ -121,13 +127,28 @@ export default async function OrderConfirmationPage({
               {order.items.map((item) => (
                 <li
                   key={item.key}
-                  className="flex items-center justify-between py-4 text-sm"
+                  className="flex flex-col gap-3 py-4 text-sm sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div>
-                    <p className="font-semibold text-white">{item.name}</p>
-                    <p className="text-xs text-white/50">
-                      {item.packLabel} × {item.quantity}
-                    </p>
+                  <div className="flex items-center gap-3">
+                    {item.creationImageUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.creationImageUrl}
+                        alt={item.creationName || "Studio creation"}
+                        className="h-12 w-12 rounded-xl border border-white/20 object-cover"
+                      />
+                    )}
+                    <div>
+                      <p className="font-semibold text-white">{item.name}</p>
+                      <p className="text-xs text-white/50">
+                        {item.packLabel} × {item.quantity}
+                      </p>
+                      {item.creationName && (
+                        <p className="mt-0.5 text-[11px] font-semibold text-[#C8FF2E]">
+                          ✨ Attached Creation: {item.creationName}
+                        </p>
+                      )}
+                    </div>
                   </div>
                   <span className="font-heading font-bold text-white">
                     {formatInr(item.unitPriceInr * item.quantity)}
@@ -155,8 +176,15 @@ export default async function OrderConfirmationPage({
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
-              href="/drinks"
+              href={`/track/${order.id}`}
               className="inline-flex items-center gap-2 rounded-full bg-[#C8FF2E] px-7 py-3.5 font-heading text-sm font-extrabold text-[#070A05] hover:bg-white transition"
+            >
+              <MapPin className="h-4 w-4" />
+              Track Order
+            </Link>
+            <Link
+              href="/drinks"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 font-heading text-sm font-semibold text-white hover:border-white transition"
             >
               Keep Exploring
               <ArrowRight className="h-4 w-4" />

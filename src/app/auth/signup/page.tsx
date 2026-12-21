@@ -12,6 +12,7 @@ import {
 } from "@/lib/config";
 import { useToast } from "@/components/ui/Toast";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { DancingTeddy } from "@/components/home/DancingTeddy";
 
 function SignupFormContent() {
   const router = useRouter();
@@ -141,12 +142,19 @@ function SignupFormContent() {
     <div className="min-h-screen bg-[#07070B] pt-28 pb-24 flex items-center">
       <div className="mx-auto w-full max-w-md px-4">
         <div className="rounded-[32px] border border-white/10 bg-[#0D0E15] p-8 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
-          <span className="text-xs font-heading font-bold uppercase tracking-[0.24em] text-[#C8FF2E]">
-            Join the Club
-          </span>
-          <h1 className="mt-2 font-display text-3xl font-extrabold text-white">
-            Create your account
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="text-xs font-heading font-bold uppercase tracking-[0.24em] text-[#C8FF2E]">
+                Join the Club
+              </span>
+              <h1 className="mt-2 font-display text-3xl font-extrabold text-white">
+                Create your account
+              </h1>
+            </div>
+            <div className="hidden sm:block -mt-2 shrink-0">
+              <DancingTeddy mood="wave" greeting="Join VYORA! 🌸" />
+            </div>
+          </div>
           <p className="mt-1.5 text-sm text-white/60">
             We’ll send a {getOtpLength()}-digit OTP code via email to verify your account — no confirmation links.
           </p>

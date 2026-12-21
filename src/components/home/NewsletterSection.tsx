@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2, Sparkles } from "lucide-react";
 import { useToast } from "@/components/ui/Toast";
+import { CitrusSliceSvg, WaveDivider } from "./FunkyGraphics";
 
 export function NewsletterSection() {
   const [email, setEmail] = useState("");
@@ -45,23 +46,26 @@ export function NewsletterSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#07070B] py-20 lg:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[36px] border border-white/15 p-8 sm:p-12 lg:p-16 animate-gradient-slow bg-[linear-gradient(125deg,#122911,#0B1A2D,#2B0E2B,#291408)]">
-          {/* Decorative glow */}
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#C8FF2E]/25 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#FF2E88]/25 blur-3xl" />
+    <section className="relative overflow-hidden bg-[#FFF9EE]">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="relative overflow-hidden rounded-[40px] border-[3px] border-[#0F3526] bg-[linear-gradient(125deg,#FFE436_0%,#FF6B1A_55%,#C8FF2E_100%)] p-8 sm:p-12 lg:p-16 funky-shadow-lg">
+          <div className="pointer-events-none hidden md:block absolute -left-8 -bottom-8 animate-spin-slow opacity-90">
+            <CitrusSliceSvg className="w-28 h-28" />
+          </div>
+          <div className="pointer-events-none hidden md:block absolute -right-8 -top-8 animate-wiggle opacity-90">
+            <CitrusSliceSvg className="w-28 h-28" />
+          </div>
 
           <div className="relative z-10 mx-auto max-w-2xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/30 px-4 py-1.5 text-[11px] font-heading font-bold uppercase tracking-[0.22em] text-[#C8FF2E]">
-              <Sparkles className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#0F3526] bg-[#FFF9EE] px-4 py-1.5 text-[11px] font-heading font-extrabold uppercase tracking-[0.2em] text-[#0F3526] funky-shadow-sm -rotate-1">
+              <Sparkles className="h-3.5 w-3.5 text-[#FF6B1A]" />
               First Drop Access
             </span>
-            <h2 className="mt-5 font-display text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight text-white">
-              Get limited flavours & secret pop-ups first.
+            <h2 className="mt-5 font-display text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight text-[#0F3526]">
+              Get limited flavours &amp; secret pop-ups first.
             </h2>
-            <p className="mt-4 text-sm sm:text-base text-white/75">
-              Join the VYORA insider list for 10% off your first 12-can case, early seasonal releases, and invites to tasting sessions across India.
+            <p className="mt-4 text-sm sm:text-base font-medium text-[#0F3526]/85">
+              Join the VYORA crew for early seasonal drops, exclusive tasting invites, and 10% off your first 12-can case.
             </p>
 
             <form
@@ -78,12 +82,12 @@ export function NewsletterSection() {
                 }}
                 placeholder="you@domain.com"
                 aria-label="Email address"
-                className="flex-1 rounded-full border border-white/20 bg-black/45 px-6 py-4 text-sm text-white placeholder:text-white/45 focus:border-[#C8FF2E] focus:outline-none backdrop-blur-md"
+                className="flex-1 rounded-full border-2 border-[#0F3526] bg-[#FFF9EE] px-6 py-4 text-sm font-medium text-[#0F3526] placeholder:text-[#0F3526]/45 focus:border-[#0F3526] focus:outline-none funky-shadow-sm"
               />
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C8FF2E] px-7 py-4 font-heading text-sm font-extrabold text-[#070A05] transition hover:bg-white cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#0F3526] bg-[#0F3526] px-7 py-4 font-heading text-sm font-extrabold text-[#C8FF2E] funky-shadow-sm transition hover:bg-[#1FE4D4] hover:text-[#0F3526] cursor-pointer disabled:opacity-60"
               >
                 {status === "loading" ? (
                   <>
@@ -92,7 +96,7 @@ export function NewsletterSection() {
                   </>
                 ) : (
                   <>
-                    Join the List
+                    Join the Crew
                     <ArrowRight className="h-4 w-4" />
                   </>
                 )}
@@ -100,21 +104,24 @@ export function NewsletterSection() {
             </form>
 
             {status === "success" && (
-              <p className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#C8FF2E]">
+              <p className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-[#0F3526] bg-[#C8FF2E] px-4 py-1.5 text-sm font-bold text-[#0F3526]">
                 <CheckCircle2 className="h-4 w-4" />
                 {message}
               </p>
             )}
             {status === "error" && (
-              <p className="mt-4 text-sm font-medium text-[#FF6B8A]">{message}</p>
+              <p className="mt-4 inline-block rounded-full border-2 border-[#0F3526] bg-[#FFF9EE] px-4 py-1 text-sm font-bold text-rose-600">
+                {message}
+              </p>
             )}
 
-            <p className="mt-4 text-xs text-white/45">
-              Zero spam. Unsubscribe anytime in one click.
+            <p className="mt-4 text-xs font-bold text-[#0F3526]/65">
+              Zero spam. Good vibes only. Unsubscribe anytime.
             </p>
           </div>
         </div>
       </div>
+      <WaveDivider fill="#0F3526" bg="#FFF9EE" />
     </section>
   );
 }

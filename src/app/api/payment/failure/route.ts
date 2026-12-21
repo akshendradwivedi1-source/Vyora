@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { paymentFailureSchema } from "@/lib/validation";
 import { isSupabaseConfigured } from "@/lib/config";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { releaseReservedCoupon } from "@/lib/rewards/engine";
 import { getDemoDb } from "@/lib/store/localDemoStore";
 
 export async function POST(req: NextRequest) {
@@ -39,6 +40,7 @@ export async function POST(req: NextRequest) {
             .eq("order_id", orderId)
             .eq("status", "created"),
         ]);
+        await releaseReservedCoupon(orderId).catch(() => {});
       }
       return NextResponse.json({ ok: true, status: nextOrderStatus });
     }

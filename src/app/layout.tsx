@@ -3,11 +3,16 @@ import { Inter, Space_Grotesk, Syne } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { WallpaperProvider } from "@/context/WallpaperContext";
 import { ToastProvider } from "@/components/ui/Toast";
+import { WallpaperBackdrop } from "@/components/studio/WallpaperBackdrop";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { AuthPromptModal } from "@/components/auth/AuthPromptModal";
+import { MotionProvider } from "@/components/ui/MotionProvider";
+import { Preloader } from "@/components/ui/Preloader";
+import { GlobalPlayfulBackdrop } from "@/components/ui/GlobalPlayfulBackdrop";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -55,17 +60,24 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} ${syne.variable}`}
     >
       <body className="bg-grain min-h-screen bg-[#07070B] text-[#F6F6F4] antialiased selection:bg-[#C8FF2E] selection:text-[#070A05]">
-        <AuthProvider>
-          <ToastProvider>
-            <CartProvider>
-              <Navbar />
-              <main className="min-h-screen">{children}</main>
-              <Footer />
-              <CartDrawer />
-              <AuthPromptModal />
-            </CartProvider>
-          </ToastProvider>
-        </AuthProvider>
+        <MotionProvider>
+          <AuthProvider>
+            <WallpaperProvider>
+              <ToastProvider>
+                <CartProvider>
+                  <Preloader />
+                  <WallpaperBackdrop />
+                  <GlobalPlayfulBackdrop />
+                  <Navbar />
+                  <main className="relative z-10 min-h-screen">{children}</main>
+                  <Footer />
+                  <CartDrawer />
+                  <AuthPromptModal />
+                </CartProvider>
+              </ToastProvider>
+            </WallpaperProvider>
+          </AuthProvider>
+        </MotionProvider>
       </body>
     </html>
   );

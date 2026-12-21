@@ -5,6 +5,11 @@ import { listProducts } from "@/lib/data/products";
 import { calculateCartTotals } from "@/lib/pricing";
 import { isRazorpayServerConfigured, isSupabaseConfigured } from "@/lib/config";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  awardOrderPaidRewards,
+  reserveCouponForOrder,
+  validateCouponForOrder,
+} from "@/lib/rewards/engine";
 import { getDemoDb } from "@/lib/store/localDemoStore";
 import type { CartItem, OrderRecord } from "@/types";
 
@@ -19,7 +24,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { items: rawItems, shippingAddress, notes, idempotencyKey, mode: requestedMode } =
+    const { items: rawItems, shippingAddress, notes, couponCode, idempotencyKey, mode: requestedMode } =
       parsed.data;
 
     // Require authenticated & email-verified user when Supabase is active
@@ -112,10 +117,43 @@ export async function POST(req: NextRequest) {
         themePrimary: product.theme.primary,
         themeSecondary: product.theme.secondary,
         themeSurface: product.theme.surface,
+        creationId: item.creationId,
+        creationName: item.creationName,
+        creationImageUrl: item.creationImageUrl,
       });
     }
 
-    const totals = calculateCartTotals(verifiedItems);
+    const baseTotals = calculateCartTotals(verifiedItems);
+    let discountInr = 0;
+    let appliedRedemptionId: string | null = null;
+    let appliedCouponCode: string | null = null;
+
+    if (couponCode && couponCode.trim() && userId) {
+      const couponCheck = await validateCouponForOrder({
+        userId,
+        couponCode,
+        subtotalInr: baseTotals.subtotalInr,
+        shippingInr: baseTotals.shippingInr,
+      });
+      if (!couponCheck.valid) {
+        return NextResponse.json(
+          { error: couponCheck.error || "Invalid reward coupon." },
+          { status: 400 }
+        );
+      }
+      discountInr = couponCheck.discountInr || 0;
+      appliedRedemptionId = couponCheck.redemptionId || null;
+      appliedCouponCode = couponCheck.couponCode || null;
+    }
+
+    const totals = {
+      ...baseTotals,
+      discountInr,
+      totalInr: Math.max(1, baseTotals.totalInr - discountInr),
+    };
+    const combinedNotes = appliedCouponCode
+      ? `${notes ? `${notes} | ` : ""}Coupon: ${appliedCouponCode} (-₹${discountInr})`
+      : notes;
     const orderNumber = `VYR-${new Date().getFullYear()}-${Math.floor(
       10000 + Math.random() * 90000
     )}`;
@@ -141,7 +179,7 @@ export async function POST(req: NextRequest) {
         totalInr: totals.totalInr,
         items: verifiedItems,
         shippingAddress,
-        notes,
+        notes: combinedNotes,
         createdAt: new Date().toISOString(),
       };
 
@@ -184,6 +222,10 @@ export async function POST(req: NextRequest) {
                 line_total_inr: it.unitPriceInr * it.quantity,
               }))
             );
+            if (appliedRedemptionId) {
+              await reserveCouponForOrder(appliedRedemptionId, row.id);
+            }
+            await awardOrderPaidRewards(row.id).catch(() => {});
           }
         }
       } else {
@@ -228,7 +270,7 @@ export async function POST(req: NextRequest) {
       totalInr: totals.totalInr,
       items: verifiedItems,
       shippingAddress,
-      notes,
+      notes: combinedNotes,
       createdAt: new Date().toISOString(),
     };
 
@@ -279,6 +321,9 @@ export async function POST(req: NextRequest) {
       }
 
       pendingOrder.id = inserted.id;
+      if (appliedRedemptionId) {
+        await reserveCouponForOrder(appliedRedemptionId, inserted.id);
+      }
 
       const [{ error: itemsErr }, { error: payErr }] = await Promise.all([
         admin.from("order_items").insert(

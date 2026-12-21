@@ -82,12 +82,16 @@ export const cartItemSchema = z.object({
   themePrimary: z.string(),
   themeSecondary: z.string(),
   themeSurface: z.string(),
+  creationId: z.string().max(120).optional(),
+  creationName: z.string().max(140).optional(),
+  creationImageUrl: z.string().max(2000).optional(),
 });
 
 export const createOrderSchema = z.object({
   items: z.array(cartItemSchema).min(1, "Your cart is empty."),
   shippingAddress: shippingAddressSchema,
   notes: z.string().max(400).optional(),
+  couponCode: z.string().max(40).optional(),
   idempotencyKey: z.string().min(8).max(120).optional(),
   mode: z.enum(["razorpay", "demo"]).optional(),
 });

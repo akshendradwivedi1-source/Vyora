@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
+  Camera,
   CheckCircle2,
+  Download,
+  Edit3,
   Loader2,
   LogOut,
   MapPin,
@@ -20,7 +23,9 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatInr } from "@/lib/pricing";
+import { DancingTeddy } from "@/components/home/DancingTeddy";
 import type { OrderRecord, SavedAddress } from "@/types";
+import type { UserCreation } from "@/types/studio";
 
 const TRACK_STEPS = ["paid", "processing", "shipped", "delivered"] as const;
 
@@ -38,8 +43,9 @@ export default function AccountPage() {
   } = useAuth();
   const { pushToast } = useToast();
 
-  const [tab, setTab] = useState<"orders" | "profile" | "addresses">("orders");
+  const [tab, setTab] = useState<"orders" | "creations" | "profile" | "addresses">("orders");
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [creations, setCreations] = useState<UserCreation[]>([]);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [resendingVerify, setResendingVerify] = useState(false);
@@ -86,10 +92,21 @@ export default function AccountPage() {
       supabaseEnabled
         ? fetch("/api/account/addresses").then((r) => r.json()).catch(() => ({ addresses: [] }))
         : Promise.resolve({ addresses: [] }),
+      supabaseEnabled
+        ? fetch("/api/studio/creations").then((r) => r.json()).catch(() => ({ creations: [] }))
+        : Promise.resolve({ creations: [] }),
     ])
-      .then(([ordData, addrData]) => {
+      .then(([ordData, addrData, crData]) => {
         if (Array.isArray(ordData.orders)) setOrders(ordData.orders);
         if (Array.isArray(addrData.addresses)) setAddresses(addrData.addresses);
+        if (Array.isArray(crData.creations) && crData.creations.length > 0) {
+          setCreations(crData.creations);
+        } else {
+          try {
+            const localRaw = window.localStorage.getItem("vyora_local_creations_v1");
+            if (localRaw) setCreations(JSON.parse(localRaw));
+          } catch {}
+        }
       })
       .finally(() => setDataLoading(false));
   }, [loading, supabaseEnabled, user, emailVerified]);
@@ -282,7 +299,10 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="hidden md:block">
+              <DancingTeddy mood="groove" greeting="Hey there! ✨" />
+            </div>
             {isAdmin && (
               <Link
                 href="/admin"
@@ -306,6 +326,7 @@ export default function AccountPage() {
         <div className="mt-8 flex flex-wrap gap-2">
           {[
             { id: "orders", label: `Orders (${orders.length})`, icon: Package },
+            { id: "creations", label: `My Creations (${creations.length})`, icon: Camera },
             { id: "profile", label: "Profile Details", icon: UserIcon },
             { id: "addresses", label: `Addresses (${addresses.length})`, icon: MapPin },
           ].map((item) => {
@@ -355,17 +376,19 @@ export default function AccountPage() {
                     normalizedStatus as (typeof TRACK_STEPS)[number]
                   );
                   return (
-                    <Link
+                    <div
                       key={order.id}
-                      href={`/orders/${order.id}`}
-                      className="block rounded-3xl border border-white/10 bg-[#0D0E15] p-6 transition hover:border-white/35"
+                      className="rounded-3xl border border-white/10 bg-[#0D0E15] p-6 transition hover:border-white/30"
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <div className="flex flex-wrap items-center gap-2.5">
-                            <span className="font-heading text-base font-bold text-white">
+                            <Link
+                              href={`/orders/${order.id}`}
+                              className="font-heading text-base font-bold text-white hover:text-[#C8FF2E] transition"
+                            >
                               {order.orderNumber}
-                            </span>
+                            </Link>
                             <span className="rounded-full bg-[#C8FF2E]/15 px-3 py-0.5 text-[10px] font-heading font-bold uppercase tracking-wider text-[#C8FF2E]">
                               {order.status.replace("_", " ")}
                             </span>
@@ -382,11 +405,23 @@ export default function AccountPage() {
                             · {order.items.length} line item(s)
                           </p>
                         </div>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-3">
                           <span className="font-heading text-lg font-extrabold text-white">
                             {formatInr(order.totalInr)}
                           </span>
-                          <ArrowRight className="h-4 w-4 text-white/40" />
+                          <Link
+                            href={`/track/${order.id}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#C8FF2E]/45 bg-[#C8FF2E]/10 px-4 py-1.5 font-heading text-xs font-bold text-[#C8FF2E] hover:bg-[#C8FF2E] hover:text-[#070A05] transition"
+                          >
+                            <MapPin className="h-3.5 w-3.5" /> Track Order
+                          </Link>
+                          <Link
+                            href={`/orders/${order.id}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-white/60 hover:border-white hover:text-white transition"
+                            aria-label={`View order ${order.orderNumber}`}
+                          >
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
                         </div>
                       </div>
 
@@ -411,9 +446,112 @@ export default function AccountPage() {
                           ))}
                         </div>
                       )}
-                    </Link>
+                    </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* My Creations Polaroid Gallery Tab */}
+        {tab === "creations" && (
+          <div className="mt-8 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-2xl font-extrabold text-white">
+                My Creations Gallery
+              </h2>
+              <Link
+                href="/studio/photo"
+                className="inline-flex items-center gap-2 rounded-full bg-[#C8FF2E] px-5 py-2.5 font-heading text-xs font-extrabold text-[#070A05] hover:bg-white transition"
+              >
+                <Camera className="h-4 w-4" /> New Photo Creation
+              </Link>
+            </div>
+
+            {creations.length === 0 ? (
+              <div className="rounded-3xl border border-white/10 bg-[#0D0E15] p-12 text-center">
+                <p className="font-heading text-lg font-bold text-white">No saved creations yet</p>
+                <p className="mt-1.5 text-sm text-white/55">
+                  Open Photo Studio to snap or style your VYORA Polaroid moments.
+                </p>
+                <Link
+                  href="/studio/photo"
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#C8FF2E] px-6 py-3 text-sm font-heading font-bold text-[#070A05]"
+                >
+                  Open Photo Studio <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            ) : (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {creations.map((cr, idx) => (
+                  <div
+                    key={cr.id}
+                    className={`rounded-[26px] border-2 border-[#0F3526] bg-[#FFF9EE] p-4 pb-5 text-[#0F3526] shadow-xl transition hover:rotate-0 ${
+                      idx % 2 === 0 ? "-rotate-1" : "rotate-1"
+                    }`}
+                  >
+                    <div className="overflow-hidden rounded-2xl border-2 border-[#0F3526] aspect-square bg-[#FAF1DE]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cr.imageUrl}
+                        alt={cr.creationName}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="mt-3">
+                      <p className="font-display text-base font-extrabold truncate">
+                        {cr.creationName}
+                      </p>
+                      <p className="text-[11px] font-semibold text-[#0F3526]/65">
+                        {cr.productName ? `Linked: ${cr.productName}` : "Studio Creation"} ·{" "}
+                        {new Date(cr.createdAt).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                        })}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <Link
+                          href={`/studio/photo?edit=${encodeURIComponent(cr.id)}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#0F3526] bg-[#C8FF2E] px-3 py-1 text-[11px] font-heading font-extrabold"
+                        >
+                          <Edit3 className="h-3 w-3" /> Edit
+                        </Link>
+                        <a
+                          href={cr.imageUrl}
+                          download={`${cr.creationName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#0F3526] bg-[#FFE436] px-3 py-1 text-[11px] font-heading font-extrabold"
+                        >
+                          <Download className="h-3 w-3" /> Save PNG
+                        </a>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            if (supabaseEnabled && !cr.id.startsWith("local-")) {
+                              await fetch(`/api/studio/creations?id=${encodeURIComponent(cr.id)}`, {
+                                method: "DELETE",
+                              });
+                            }
+                            setCreations((prev) => {
+                              const next = prev.filter((item) => item.id !== cr.id);
+                              try {
+                                window.localStorage.setItem(
+                                  "vyora_local_creations_v1",
+                                  JSON.stringify(next.filter((x) => x.id.startsWith("local-")))
+                                );
+                              } catch {}
+                              return next;
+                            });
+                            pushToast("Creation deleted.");
+                          }}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#0F3526] bg-white px-3 py-1 text-[11px] font-heading font-bold text-rose-600 cursor-pointer"
+                        >
+                          <Trash2 className="h-3 w-3" /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>

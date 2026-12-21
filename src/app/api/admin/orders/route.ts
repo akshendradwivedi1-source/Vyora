@@ -3,6 +3,7 @@ import { checkServerSession } from "@/lib/auth/serverAuth";
 import { updateOrderStatusSchema } from "@/lib/validation";
 import { isSupabaseConfigured } from "@/lib/config";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { reverseOrderRewards } from "@/lib/rewards/engine";
 import { getDemoDb } from "@/lib/store/localDemoStore";
 
 export async function PATCH(req: NextRequest) {
@@ -53,6 +54,10 @@ export async function PATCH(req: NextRequest) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  if (status === "cancelled") {
+    await reverseOrderRewards(orderId).catch(() => {});
   }
 
   return NextResponse.json({ ok: true, order: data, mode: "supabase" });

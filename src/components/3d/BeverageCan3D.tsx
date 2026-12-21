@@ -11,6 +11,7 @@ interface BeverageCan3DProps {
   showOrbits?: boolean;
   spinSpeed?: number;
   pointerTilt?: boolean;
+  isInteracting?: boolean;
 }
 
 /**
@@ -22,44 +23,54 @@ function createCanLabelTexture(product: Product): THREE.CanvasTexture {
   canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
 
-  // Base metallic gradient across vertical axis
+  // Funky base gradient across vertical axis
   const bgGrad = ctx.createLinearGradient(0, 0, 0, 1024);
-  bgGrad.addColorStop(0, product.theme.canBodyTop);
-  bgGrad.addColorStop(0.55, product.theme.canBodyBottom);
-  bgGrad.addColorStop(1, product.theme.surface);
+  bgGrad.addColorStop(0, product.theme.primary);
+  bgGrad.addColorStop(0.5, product.theme.canBodyBottom);
+  bgGrad.addColorStop(1, "#0F3526");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 1024, 1024);
 
-  // Diagonal dynamic band sweep (front + back wrap seamlessly)
+  // Playful wavy colour blocks across wrap
   ctx.save();
-  ctx.fillStyle = product.theme.canStripe;
-  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = product.theme.secondary;
+  ctx.globalAlpha = 0.55;
   ctx.beginPath();
-  ctx.moveTo(0, 620);
-  ctx.bezierCurveTo(256, 460, 512, 760, 768, 560);
-  ctx.bezierCurveTo(896, 460, 960, 520, 1024, 620);
+  ctx.moveTo(0, 580);
+  ctx.bezierCurveTo(180, 440, 360, 690, 540, 530);
+  ctx.bezierCurveTo(720, 390, 880, 640, 1024, 580);
   ctx.lineTo(1024, 1024);
   ctx.lineTo(0, 1024);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
 
-  // Secondary luminous ribbon
+  // Playful geometric confetti / citrus dots pattern
   ctx.save();
-  const ribbonGrad = ctx.createLinearGradient(0, 0, 1024, 0);
-  ribbonGrad.addColorStop(0, "rgba(255,255,255,0.08)");
-  ribbonGrad.addColorStop(0.25, "rgba(255,255,255,0.28)");
-  ribbonGrad.addColorStop(0.5, "rgba(255,255,255,0.05)");
-  ribbonGrad.addColorStop(0.75, "rgba(255,255,255,0.28)");
-  ribbonGrad.addColorStop(1, "rgba(255,255,255,0.08)");
-  ctx.fillStyle = ribbonGrad;
+  const dotColors = ["#FFF9EE", "#FFE436", product.theme.primary, "#0F3526"];
+  for (let i = 0; i < 42; i++) {
+    const px = ((i * 197) % 980) + 22;
+    const py = ((i * 131) % 900) + 60;
+    const rad = 5 + (i % 4) * 3.5;
+    ctx.fillStyle = dotColors[i % dotColors.length];
+    ctx.globalAlpha = 0.28;
+    ctx.beginPath();
+    ctx.arc(px, py, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Bold cream wavy ribbon stripe
+  ctx.save();
+  ctx.fillStyle = "#FFF9EE";
+  ctx.globalAlpha = 0.9;
   ctx.beginPath();
-  ctx.moveTo(0, 290);
-  ctx.bezierCurveTo(260, 190, 512, 390, 768, 220);
-  ctx.bezierCurveTo(900, 150, 960, 210, 1024, 290);
-  ctx.lineTo(1024, 340);
-  ctx.bezierCurveTo(960, 260, 900, 200, 768, 270);
-  ctx.bezierCurveTo(512, 440, 260, 240, 0, 340);
+  ctx.moveTo(0, 260);
+  ctx.bezierCurveTo(220, 210, 340, 300, 512, 240);
+  ctx.bezierCurveTo(690, 190, 850, 290, 1024, 260);
+  ctx.lineTo(1024, 305);
+  ctx.bezierCurveTo(850, 335, 690, 235, 512, 285);
+  ctx.bezierCurveTo(340, 345, 220, 255, 0, 305);
   ctx.closePath();
   ctx.fill();
   ctx.restore();
@@ -75,67 +86,91 @@ function createCanLabelTexture(product: Product): THREE.CanvasTexture {
     ctx.save();
     ctx.translate(centerX, 0);
 
-    // Top geometric spark mark
-    ctx.fillStyle = product.theme.canStripe;
+    // Top geometric starburst spark mark
+    ctx.fillStyle = "#0F3526";
     ctx.beginPath();
-    ctx.moveTo(0, 92);
-    ctx.lineTo(14, 122);
-    ctx.lineTo(44, 136);
-    ctx.lineTo(14, 150);
-    ctx.lineTo(0, 180);
-    ctx.lineTo(-14, 150);
-    ctx.lineTo(-44, 136);
-    ctx.lineTo(-14, 122);
+    ctx.moveTo(0, 86);
+    ctx.lineTo(16, 118);
+    ctx.lineTo(48, 134);
+    ctx.lineTo(16, 150);
+    ctx.lineTo(0, 182);
+    ctx.lineTo(-16, 150);
+    ctx.lineTo(-48, 134);
+    ctx.lineTo(-16, 118);
     ctx.closePath();
     ctx.fill();
 
-    // Small uppercase brand pill
-    ctx.fillStyle = product.theme.canStripe;
-    const pillW = 240;
-    const pillH = 38;
+    ctx.fillStyle = "#FFE436";
     ctx.beginPath();
-    ctx.roundRect(-pillW / 2, 202, pillW, pillH, 19);
+    ctx.moveTo(0, 100);
+    ctx.lineTo(10, 124);
+    ctx.lineTo(34, 134);
+    ctx.lineTo(10, 144);
+    ctx.lineTo(0, 168);
+    ctx.lineTo(-10, 144);
+    ctx.lineTo(-34, 134);
+    ctx.lineTo(-10, 124);
+    ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = product.theme.primary;
-    ctx.font = "700 18px 'Space Grotesk', system-ui, sans-serif";
+    // Tilted playful sticker pill badge
+    ctx.save();
+    ctx.translate(0, 212);
+    ctx.rotate(-0.04);
+    ctx.fillStyle = "#0F3526";
+    ctx.beginPath();
+    ctx.roundRect(-132, -21, 264, 42, 21);
+    ctx.fill();
+    ctx.strokeStyle = "#FFF9EE";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#FFE436";
+    ctx.font = "800 18px 'Space Grotesk', system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(product.theme.badgeText, 0, 221);
+    ctx.fillText(product.theme.badgeText, 0, 1);
+    ctx.restore();
 
-    // Oversized futuristic VYORA brand wordmark
-    ctx.fillStyle = product.theme.canStripe;
-    ctx.font = "800 108px 'Syne', 'Space Grotesk', system-ui, sans-serif";
+    // Oversized funky VYORA brand wordmark with crisp forest shadow
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "800 112px 'Syne', 'Space Grotesk', system-ui, sans-serif";
+    ctx.fillStyle = "#0F3526";
+    ctx.fillText("VYORA", 6, 412);
+    ctx.fillStyle = "#FFF9EE";
     ctx.fillText("VYORA", 0, 405);
 
-    // Thin accent divider
-    ctx.fillStyle = product.theme.canStripe;
-    ctx.fillRect(-130, 466, 260, 4);
-
-    // Flavor name bold
-    ctx.fillStyle = "#FFFFFF";
-    ctx.font = "800 48px 'Space Grotesk', system-ui, sans-serif";
-    ctx.shadowColor = "rgba(0,0,0,0.45)";
-    ctx.shadowBlur = 18;
-    ctx.fillText(product.shortName.toUpperCase(), 0, 540);
-    ctx.shadowBlur = 0;
-
-    // Flavor notes
-    ctx.fillStyle = "rgba(255,255,255,0.88)";
-    ctx.font = "600 22px 'Inter', system-ui, sans-serif";
-    ctx.fillText(product.flavorNotes.slice(0, 2).join("  •  ").toUpperCase(), 0, 598);
-
-    // Dark info badge band near bottom
-    ctx.fillStyle = "rgba(5, 7, 11, 0.72)";
+    // Bold funky pill divider
+    ctx.fillStyle = "#FFE436";
     ctx.beginPath();
-    ctx.roundRect(-168, 700, 336, 98, 22);
+    ctx.roundRect(-118, 464, 236, 12, 6);
     ctx.fill();
-
-    ctx.strokeStyle = product.theme.primary;
-    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = "#0F3526";
     ctx.lineWidth = 2.5;
     ctx.stroke();
-    ctx.globalAlpha = 1;
+
+    // Flavor name bold & playful
+    ctx.font = "800 54px 'Space Grotesk', system-ui, sans-serif";
+    ctx.fillStyle = "#0F3526";
+    ctx.fillText(product.shortName.toUpperCase(), 4, 540);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(product.shortName.toUpperCase(), 0, 536);
+
+    // Flavor notes
+    ctx.fillStyle = "#FFF9EE";
+    ctx.font = "700 22px 'Inter', system-ui, sans-serif";
+    ctx.fillText(product.flavorNotes.slice(0, 2).join("  ★  ").toUpperCase(), 0, 598);
+
+    // Deep forest green info sticker band near bottom
+    ctx.fillStyle = "#0F3526";
+    ctx.beginPath();
+    ctx.roundRect(-172, 694, 344, 102, 24);
+    ctx.fill();
+
+    ctx.strokeStyle = "#FFE436";
+    ctx.lineWidth = 4;
+    ctx.stroke();
 
     // Three micro-spec columns
     const specs = [
@@ -144,19 +179,19 @@ function createCanLabelTexture(product: Product): THREE.CanvasTexture {
       { top: `${product.calories}`, sub: "KCAL" },
     ];
     specs.forEach((spec, idx) => {
-      const sx = (idx - 1) * 104;
-      ctx.fillStyle = product.theme.primary;
-      ctx.font = "800 28px 'Space Grotesk', system-ui, sans-serif";
-      ctx.fillText(spec.top, sx, 738);
-      ctx.fillStyle = "rgba(255,255,255,0.72)";
-      ctx.font = "600 13px 'Inter', system-ui, sans-serif";
-      ctx.fillText(spec.sub, sx, 768);
+      const sx = (idx - 1) * 106;
+      ctx.fillStyle = "#C8FF2E";
+      ctx.font = "800 29px 'Space Grotesk', system-ui, sans-serif";
+      ctx.fillText(spec.top, sx, 734);
+      ctx.fillStyle = "#FFF9EE";
+      ctx.font = "700 13px 'Inter', system-ui, sans-serif";
+      ctx.fillText(spec.sub, sx, 766);
     });
 
     // Bottom legal/volume line
-    ctx.fillStyle = "rgba(255,255,255,0.82)";
-    ctx.font = "700 20px 'Space Grotesk', system-ui, sans-serif";
-    ctx.fillText(`SPARKLING BOTANICAL ENERGY  ·  ${product.volumeMl} ML`, 0, 868);
+    ctx.fillStyle = "#FFF9EE";
+    ctx.font = "800 20px 'Space Grotesk', system-ui, sans-serif";
+    ctx.fillText(`GOOD ENERGY · GREAT VIBES · ${product.volumeMl} ML`, 0, 868);
 
     ctx.restore();
   };
@@ -213,6 +248,7 @@ export function BeverageCan3D({
   showOrbits = true,
   spinSpeed = 0.35,
   pointerTilt = true,
+  isInteracting = false,
 }: BeverageCan3DProps) {
   const groupRef = useRef<THREE.Group>(null);
   const orbitsRef = useRef<THREE.Group>(null);
@@ -288,32 +324,39 @@ export function BeverageCan3D({
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     if (groupRef.current) {
-      // Smooth continuous spin + balanced hover bob centered cleanly in frame
-      groupRef.current.rotation.y += delta * spinSpeed;
-      groupRef.current.position.y = Math.sin(t * 1.15) * 0.08;
+      // Gentle floating bob (OrbitControls handles smooth Y-axis rotation & pauses on drag!)
+      groupRef.current.position.y = Math.sin(t * 1.15) * (spinSpeed > 0 ? 0.08 : 0);
 
-      if (pointerTilt) {
-        const targetX = THREE.MathUtils.clamp(-state.pointer.y * 0.18, -0.2, 0.2);
-        const targetZ = THREE.MathUtils.clamp(-state.pointer.x * 0.1, -0.14, 0.14);
+      if (pointerTilt && !isInteracting) {
+        const targetX = THREE.MathUtils.clamp(-state.pointer.y * 0.14, -0.16, 0.16);
+        const targetZ = THREE.MathUtils.clamp(-state.pointer.x * 0.08, -0.1, 0.1);
         groupRef.current.rotation.x = THREE.MathUtils.lerp(
           groupRef.current.rotation.x,
-          targetX + 0.05,
-          delta * 3.5
+          targetX + 0.04,
+          delta * 3.2
         );
         groupRef.current.rotation.z = THREE.MathUtils.lerp(
           groupRef.current.rotation.z,
-          targetZ - 0.06,
-          delta * 3.5
+          targetZ - 0.04,
+          delta * 3.2
         );
       } else {
-        groupRef.current.rotation.x = 0.04;
-        groupRef.current.rotation.z = 0;
+        groupRef.current.rotation.x = THREE.MathUtils.lerp(
+          groupRef.current.rotation.x,
+          0.02,
+          delta * 4
+        );
+        groupRef.current.rotation.z = THREE.MathUtils.lerp(
+          groupRef.current.rotation.z,
+          0,
+          delta * 4
+        );
       }
     }
 
-    if (orbitsRef.current) {
-      orbitsRef.current.rotation.y = -t * 0.26;
-      orbitsRef.current.rotation.x = Math.sin(t * 0.32) * 0.08;
+    if (orbitsRef.current && spinSpeed > 0) {
+      orbitsRef.current.rotation.y = -t * 0.28;
+      orbitsRef.current.rotation.x = Math.sin(t * 0.34) * 0.08;
     }
   });
 

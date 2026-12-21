@@ -17,7 +17,10 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatInr } from "@/lib/pricing";
 import { isRazorpayClientConfigured } from "@/lib/config";
+import { DancingTeddy } from "@/components/home/DancingTeddy";
 import type { SavedAddress } from "@/types";
+import type { UserCreation } from "@/types/studio";
+import type { RewardRedemption } from "@/types/rewards";
 
 declare global {
   interface Window {
@@ -64,6 +67,18 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [creations, setCreations] = useState<UserCreation[]>([]);
+  const [selectedCreations, setSelectedCreations] = useState<Record<string, string>>({});
+  const [availablePoints, setAvailablePoints] = useState<number>(0);
+  const [activeCoupons, setActiveCoupons] = useState<RewardRedemption[]>([]);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    couponCode: string;
+    rewardTitle: string;
+    discountInr: number;
+  } | null>(null);
+  const [couponError, setCouponError] = useState("");
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
   const [idempotencyKey] = useState(() =>
     `vyora-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
   );
@@ -84,6 +99,25 @@ export default function CheckoutPage() {
           if (Array.isArray(d.addresses)) setSavedAddresses(d.addresses);
         })
         .catch(() => {});
+      fetch("/api/studio/creations")
+        .then((r) => r.json())
+        .then((d) => {
+          if (Array.isArray(d.creations)) {
+            setCreations(d.creations.filter((c: UserCreation) => c.attachToProduct));
+          }
+        })
+        .catch(() => {});
+      fetch("/api/rewards")
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.account) setAvailablePoints(Number(d.account.availablePoints || 0));
+          if (Array.isArray(d.redemptions)) {
+            setActiveCoupons(
+              d.redemptions.filter((r: RewardRedemption) => r.status === "active")
+            );
+          }
+        })
+        .catch(() => {});
     }
   }, [user, profile, supabaseEnabled, emailVerified]);
 
@@ -100,17 +134,68 @@ export default function CheckoutPage() {
     }));
   };
 
+  const handleApplyCoupon = async (codeOverride?: string) => {
+    const code = (codeOverride ?? couponInput).trim().toUpperCase();
+    if (!code) return;
+    setApplyingCoupon(true);
+    setCouponError("");
+    try {
+      const res = await fetch("/api/rewards/validate-coupon", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          couponCode: code,
+          subtotalInr: totals.subtotalInr,
+          shippingInr: totals.shippingInr,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setCouponError(json.error || "Coupon could not be applied.");
+        setAppliedCoupon(null);
+        return;
+      }
+      setAppliedCoupon({
+        couponCode: json.couponCode,
+        rewardTitle: json.rewardTitle,
+        discountInr: json.discountInr,
+      });
+      setCouponInput(json.couponCode);
+      pushToast(`Coupon ${json.couponCode} applied (-₹${json.discountInr})!`);
+    } finally {
+      setApplyingCoupon(false);
+    }
+  };
+
+  const finalPayableInr = Math.max(
+    1,
+    totals.totalInr - (appliedCoupon?.discountInr ?? 0)
+  );
+
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setSubmitting(true);
 
     try {
+      const itemsWithCreations = items.map((it) => {
+        const cid = selectedCreations[it.key];
+        const cr = creations.find((c) => c.id === cid);
+        return cr
+          ? {
+              ...it,
+              creationId: cr.id,
+              creationName: cr.creationName,
+              creationImageUrl: cr.imageUrl,
+            }
+          : it;
+      });
+
       const res = await fetch("/api/payment/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items,
+          items: itemsWithCreations,
           shippingAddress: {
             fullName: form.fullName,
             email: form.email,
@@ -122,6 +207,7 @@ export default function CheckoutPage() {
             postalCode: form.postalCode,
           },
           notes: form.notes,
+          couponCode: appliedCoupon?.couponCode || undefined,
           idempotencyKey,
           mode: razorpayReady ? "razorpay" : "demo",
         }),
@@ -306,9 +392,23 @@ export default function CheckoutPage() {
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Cart
         </Link>
 
-        <h1 className="mt-4 font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-          Checkout
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="mt-4 font-display text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+              Checkout
+            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-heading font-bold uppercase tracking-wider">
+              <span className="rounded-full bg-[#C8FF2E] px-3 py-1 text-[#070A05]">1. Cart</span>
+              <span className="text-white/35">→</span>
+              <span className="rounded-full border border-[#C8FF2E] bg-[#C8FF2E]/15 px-3 py-1 text-[#C8FF2E]">2. Delivery &amp; Pay</span>
+              <span className="text-white/35">→</span>
+              <span className="rounded-full border border-white/15 px-3 py-1 text-white/45">3. Confirmation</span>
+            </div>
+          </div>
+          <div className="hidden sm:block">
+            <DancingTeddy mood="wave" greeting="Almost yours! ⚡" />
+          </div>
+        </div>
 
         {!razorpayReady && (
           <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-400/35 bg-amber-400/10 px-5 py-4 text-sm text-amber-100">
@@ -486,28 +586,124 @@ export default function CheckoutPage() {
               </h2>
 
               <ul className="mt-5 divide-y divide-white/10">
-                {items.map((item) => (
-                  <li key={item.key} className="flex items-center justify-between gap-3 py-3 text-sm">
-                    <div className="flex items-center gap-3">
-                      <span
-                        className="h-9 w-6 shrink-0 rounded-md"
-                        style={{
-                          background: `linear-gradient(160deg, ${item.themePrimary}, ${item.themeSecondary})`,
-                        }}
-                      />
-                      <div>
-                        <p className="font-semibold text-white">{item.name}</p>
-                        <p className="text-xs text-white/50">
-                          {item.packLabel} × {item.quantity}
-                        </p>
+                {items.map((item) => {
+                  const matchingCreations = creations.filter(
+                    (c) => c.productId === item.productId || c.productId === item.slug
+                  );
+                  return (
+                    <li key={item.key} className="py-3 text-sm space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="h-9 w-6 shrink-0 rounded-md"
+                            style={{
+                              background: `linear-gradient(160deg, ${item.themePrimary}, ${item.themeSecondary})`,
+                            }}
+                          />
+                          <div>
+                            <p className="font-semibold text-white">{item.name}</p>
+                            <p className="text-xs text-white/50">
+                              {item.packLabel} × {item.quantity}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="font-heading font-bold text-white">
+                          {formatInr(item.unitPriceInr * item.quantity)}
+                        </span>
                       </div>
-                    </div>
-                    <span className="font-heading font-bold text-white">
-                      {formatInr(item.unitPriceInr * item.quantity)}
-                    </span>
-                  </li>
-                ))}
+                      {matchingCreations.length > 0 && (
+                        <div className="rounded-xl border border-white/10 bg-black/35 p-2.5 text-xs">
+                          <label className="block text-[10px] font-heading font-bold uppercase tracking-wider text-[#C8FF2E]">
+                            Attach Photo Studio Creation (Optional Memory Tag)
+                          </label>
+                          <select
+                            value={selectedCreations[item.key] || ""}
+                            onChange={(e) =>
+                              setSelectedCreations((prev) => ({
+                                ...prev,
+                                [item.key]: e.target.value,
+                              }))
+                            }
+                            className="mt-1 w-full rounded-lg border border-white/15 bg-black/50 px-2.5 py-1.5 text-xs text-white"
+                          >
+                            <option value="">None</option>
+                            {matchingCreations.map((mc) => (
+                              <option key={mc.id} value={mc.id}>
+                                {mc.creationName}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
+
+              {/* VYORA Rewards & Coupon */}
+              <div className="mt-5 rounded-2xl border border-[#C8FF2E]/25 bg-black/40 p-4 space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-heading font-bold uppercase tracking-wider text-[#C8FF2E]">
+                    VYORA Rewards
+                  </span>
+                  <span className="text-white/75">
+                    Balance: <strong>{availablePoints.toLocaleString()} pts</strong>
+                  </span>
+                </div>
+
+                {activeCoupons.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeCoupons.slice(0, 3).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => handleApplyCoupon(c.couponCode)}
+                        className="rounded-full border border-[#C8FF2E]/40 bg-[#C8FF2E]/10 px-2.5 py-1 text-[10px] font-heading font-bold text-[#C8FF2E] hover:bg-[#C8FF2E] hover:text-[#070A05] cursor-pointer"
+                      >
+                        Apply {c.couponCode}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex gap-2">
+                  <input
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="Reward coupon code (e.g. VYORA-...)"
+                    className="flex-1 rounded-full border border-white/15 bg-black/50 px-3.5 py-2 text-xs text-white placeholder:text-white/40 focus:border-[#C8FF2E] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    disabled={applyingCoupon}
+                    onClick={() => handleApplyCoupon()}
+                    className="rounded-full bg-white/15 px-4 py-2 text-xs font-heading font-bold text-white hover:bg-[#C8FF2E] hover:text-[#070A05] cursor-pointer"
+                  >
+                    {applyingCoupon ? "..." : "Apply"}
+                  </button>
+                </div>
+
+                {couponError && (
+                  <p className="text-xs text-rose-400">{couponError}</p>
+                )}
+                {appliedCoupon && (
+                  <div className="flex items-center justify-between text-xs text-emerald-300">
+                    <span>
+                      Applied {appliedCoupon.couponCode} ({appliedCoupon.rewardTitle})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAppliedCoupon(null);
+                        setCouponInput("");
+                      }}
+                      className="underline text-white/60 hover:text-white cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
 
               <div className="mt-5 space-y-2.5 border-t border-white/10 pt-4 text-sm">
                 <div className="flex justify-between text-white/65">
@@ -520,9 +716,15 @@ export default function CheckoutPage() {
                     {totals.shippingInr === 0 ? "FREE" : formatInr(totals.shippingInr)}
                   </span>
                 </div>
+                {appliedCoupon && (
+                  <div className="flex justify-between text-[#C8FF2E] font-semibold">
+                    <span>Reward Discount ({appliedCoupon.couponCode})</span>
+                    <span>−{formatInr(appliedCoupon.discountInr)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between border-t border-white/10 pt-3 font-heading text-xl font-extrabold text-white">
                   <span>Total (INR)</span>
-                  <span>{formatInr(totals.totalInr)}</span>
+                  <span>{formatInr(finalPayableInr)}</span>
                 </div>
               </div>
 
@@ -537,11 +739,11 @@ export default function CheckoutPage() {
                   </>
                 ) : razorpayReady ? (
                   <>
-                    <Lock className="h-4 w-4" /> Pay {formatInr(totals.totalInr)} with Razorpay
+                    <Lock className="h-4 w-4" /> Pay {formatInr(finalPayableInr)} with Razorpay
                   </>
                 ) : (
                   <>
-                    <Sparkles className="h-4 w-4" /> Place Demo Order ({formatInr(totals.totalInr)})
+                    <Sparkles className="h-4 w-4" /> Place Demo Order ({formatInr(finalPayableInr)})
                   </>
                 )}
               </button>

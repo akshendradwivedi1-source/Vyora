@@ -13,6 +13,8 @@ const NAV_LINKS = [
   { href: "/drinks", label: "Our Drinks" },
   { href: "/story", label: "Our Story" },
   { href: "/discover", label: "Discover" },
+  { href: "/rewards", label: "Rewards" },
+  { href: "/studio", label: "Personal Studio" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -40,13 +42,13 @@ export function Navbar() {
     return (
       <header className="fixed inset-x-0 top-0 z-50 py-5">
         <div className="mx-auto flex max-w-7xl items-center justify-center px-4">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-black/40 px-5 py-2.5 backdrop-blur-md">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C8FF2E] text-[#070A05]">
+          <div className="inline-flex items-center gap-2.5 rounded-full border-2 border-[#0F3526] bg-[#FFF9EE] px-5 py-2.5 funky-shadow-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C8FF2E] border-2 border-[#0F3526] text-[#0F3526]">
               <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden="true">
                 <path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1L12 2Z" />
               </svg>
             </span>
-            <span className="font-display text-lg font-extrabold tracking-[0.16em] text-white">
+            <span className="font-display text-lg font-extrabold tracking-[0.14em] text-[#0F3526]">
               VYORA
             </span>
           </div>
@@ -58,16 +60,16 @@ export function Navbar() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled ? "py-3" : "py-5"
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          scrolled ? "py-2.5" : "py-4"
         }`}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div
-            className={`flex items-center justify-between rounded-full px-4 py-2.5 sm:px-6 transition-all duration-500 ${
+            className={`flex items-center justify-between rounded-full border-2 border-[#0F3526] px-4 py-2 sm:px-5 transition-all duration-300 ${
               scrolled
-                ? "glass-panel shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
-                : "bg-black/25 backdrop-blur-md border border-white/10"
+                ? "bg-[#FFF9EE]/95 backdrop-blur-md shadow-[4px_5px_0px_#0F3526]"
+                : "bg-[#FFF9EE]/90 backdrop-blur-md shadow-[3px_4px_0px_#0F3526]"
             }`}
           >
             {/* VYORA Logo */}
@@ -76,12 +78,12 @@ export function Navbar() {
               className="group flex items-center gap-2.5 focus:outline-none"
               aria-label="VYORA Home"
             >
-              <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#C8FF2E] text-[#070A05] transition-transform duration-300 group-hover:rotate-12">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#0F3526] bg-[#C8FF2E] text-[#0F3526] transition-transform duration-300 group-hover:rotate-12 group-hover:scale-105">
                 <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
                   <path d="M12 2L14.9 9.1L22 12L14.9 14.9L12 22L9.1 14.9L2 12L9.1 9.1L12 2Z" />
                 </svg>
               </span>
-              <span className="font-display text-lg sm:text-xl font-extrabold tracking-[0.16em] text-white">
+              <span className="font-display text-lg sm:text-xl font-extrabold tracking-[0.12em] text-[#0F3526]">
                 VYORA
               </span>
             </Link>
@@ -97,18 +99,24 @@ export function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
-                      active ? "text-[#070A05]" : "text-white/80 hover:text-white"
+                    className={`group/nav relative rounded-full px-4 py-2 text-sm font-heading font-bold transition-colors duration-200 ${
+                      active ? "text-[#0F3526]" : "text-[#0F3526]/75 hover:text-[#0F3526]"
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="vyora-nav-pill"
-                        className="absolute inset-0 rounded-full bg-[#C8FF2E]"
-                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-full border-2 border-[#0F3526] bg-[#FFE436]"
+                        transition={{ type: "spring", stiffness: 440, damping: 32 }}
                       />
                     )}
                     <span className="relative z-10">{link.label}</span>
+                    {!active && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-1.5 left-4 right-4 h-[2px] origin-left scale-x-0 rounded-full bg-[#FF6B1A] transition-transform duration-300 group-hover/nav:scale-x-100"
+                      />
+                    )}
                   </Link>
                 );
               })}
@@ -119,7 +127,7 @@ export function Navbar() {
               {isAdmin && (
                 <Link
                   href="/admin"
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#C8FF2E]/40 bg-[#C8FF2E]/10 px-3 py-1.5 text-xs font-semibold text-[#C8FF2E] transition hover:bg-[#C8FF2E] hover:text-[#070A05]"
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border-2 border-[#0F3526] bg-[#1FE4D4] px-3 py-1.5 text-xs font-heading font-extrabold text-[#0F3526] transition hover:-translate-y-0.5 hover:shadow-[2px_3px_0px_#0F3526]"
                 >
                   <Shield className="h-3.5 w-3.5" />
                   Admin
@@ -129,7 +137,7 @@ export function Navbar() {
               {isLoggedIn ? (
                 <Link
                   href="/account"
-                  className="flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 text-xs font-heading font-semibold text-white/90 transition hover:border-white/40 hover:bg-white/15"
+                  className="flex h-10 items-center gap-2 rounded-full border-2 border-[#0F3526] bg-[#FAF1DE] px-3.5 text-xs font-heading font-bold text-[#0F3526] transition hover:-translate-y-0.5 hover:bg-[#C8FF2E]"
                   aria-label="My Account"
                   title={profile?.fullName || user?.email || "My Account"}
                 >
@@ -140,7 +148,7 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => openAuthPrompt("navbar")}
-                  className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 text-xs font-heading font-bold text-white transition hover:border-[#C8FF2E] hover:text-[#C8FF2E] cursor-pointer"
+                  className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-[#0F3526] bg-white px-4 text-xs font-heading font-extrabold text-[#0F3526] transition hover:-translate-y-0.5 hover:bg-[#FFE436] cursor-pointer"
                   aria-label="Login or Sign Up"
                 >
                   <User className="h-3.5 w-3.5" />
@@ -148,23 +156,25 @@ export function Navbar() {
                 </button>
               )}
 
-              <button
+              <motion.button
+                whileHover={{ scale: 1.05, y: -1 }}
+                whileTap={{ scale: 0.94 }}
                 onClick={openCart}
-                className="relative flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-heading font-bold text-[#07070B] transition hover:bg-[#C8FF2E] cursor-pointer"
+                className="relative flex h-10 items-center gap-2 rounded-full border-2 border-[#0F3526] bg-[#0F3526] px-4 text-sm font-heading font-extrabold text-[#C8FF2E] transition hover:bg-[#FF6B1A] hover:text-[#FFF9EE] cursor-pointer"
                 aria-label={`Open shopping cart with ${totals.totalItems} items`}
               >
                 <ShoppingBag className="h-4 w-4" />
                 <span className="hidden sm:inline">Cart</span>
                 {hydrated && totals.totalItems > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#07070B] px-1 text-[11px] font-bold text-[#C8FF2E]">
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#FFE436] border border-[#0F3526] px-1 text-[11px] font-extrabold text-[#0F3526]">
                     {totals.totalItems}
                   </span>
                 )}
-              </button>
+              </motion.button>
 
               <button
                 onClick={() => setMobileOpen((prev) => !prev)}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white md:hidden"
+                className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#0F3526] bg-[#C8FF2E] text-[#0F3526] md:hidden cursor-pointer"
                 aria-label="Toggle mobile menu"
               >
                 {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -181,7 +191,7 @@ export function Navbar() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/80 backdrop-blur-xl md:hidden"
+            className="fixed inset-0 z-40 bg-[#0F3526] funky-dots-light md:hidden"
           >
             <motion.nav
               initial={{ y: -24, opacity: 0 }}
@@ -200,23 +210,23 @@ export function Navbar() {
                 >
                   <Link
                     href={link.href}
-                    className="font-display text-4xl font-extrabold tracking-tight text-white transition hover:text-[#C8FF2E]"
+                    className="font-display text-4xl font-extrabold tracking-tight text-[#FFF9EE] transition hover:text-[#FFE436]"
                   >
                     {link.label}
                   </Link>
                 </motion.div>
               ))}
-              <div className="mt-6 flex flex-wrap gap-3 pt-6 border-t border-white/15">
+              <div className="mt-6 flex flex-wrap gap-3 pt-6 border-t-2 border-[#FFF9EE]/20">
                 <Link
                   href="/cart"
-                  className="rounded-full bg-[#C8FF2E] px-5 py-2.5 text-sm font-bold text-[#070A05]"
+                  className="rounded-full border-2 border-[#0F3526] bg-[#C8FF2E] px-5 py-2.5 text-sm font-extrabold text-[#0F3526]"
                 >
                   View Cart ({totals.totalItems})
                 </Link>
                 {isLoggedIn ? (
                   <Link
                     href="/account"
-                    className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white"
+                    className="rounded-full border-2 border-[#FFF9EE] px-5 py-2.5 text-sm font-bold text-[#FFF9EE]"
                   >
                     My Account
                   </Link>
@@ -227,7 +237,7 @@ export function Navbar() {
                       setMobileOpen(false);
                       openAuthPrompt("navbar");
                     }}
-                    className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+                    className="rounded-full border-2 border-[#FFF9EE] px-5 py-2.5 text-sm font-bold text-[#FFF9EE] cursor-pointer"
                   >
                     Login / Sign Up
                   </button>
@@ -235,7 +245,7 @@ export function Navbar() {
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    className="rounded-full border border-[#C8FF2E]/40 bg-[#C8FF2E]/10 px-5 py-2.5 text-sm font-semibold text-[#C8FF2E]"
+                    className="rounded-full border-2 border-[#1FE4D4] bg-[#1FE4D4]/20 px-5 py-2.5 text-sm font-bold text-[#1FE4D4]"
                   >
                     Admin
                   </Link>

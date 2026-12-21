@@ -11,10 +11,14 @@
   --color-vyora-mint: #00d67d;
   --color-vyora-berry: #ff2e88;
   --color-vyora-violet: #8c3dff;
-  --color-vyora-mango: #ff841f;
-  --color-vyora-solar: #ffd60a;
-  --color-vyora-cyan: #00e5ff;
+  --color-vyora-mango: #ff6b1a;
+  --color-vyora-solar: #ffe436;
+  --color-vyora-cyan: #1fe4d4;
   --color-vyora-cobalt: #3b82f6;
+  --color-vyora-forest: #0f3526;
+  --color-vyora-forest-deep: #0a241a;
+  --color-vyora-cream: #fff9ee;
+  --color-vyora-cream-warm: #faf1de;
 }
 
 :root {
@@ -150,4 +154,60 @@ body {
 :focus-visible {
   outline: 2px solid #c8ff2e;
   outline-offset: 2px;
+}
+
+/* Funky neo-pop sticker & graphic utilities */
+.funky-shadow {
+  box-shadow: 5px 5px 0px #0f3526;
+}
+
+.funky-shadow-sm {
+  box-shadow: 3px 3px 0px #0f3526;
+}
+
+.funky-shadow-lg {
+  box-shadow: 8px 8px 0px #0f3526;
+}
+
+.funky-shadow-lime {
+  box-shadow: 5px 5px 0px #c8ff2e;
+}
+
+.funky-dots {
+  background-image: radial-gradient(rgba(15, 53, 38, 0.14) 1.6px, transparent 1.6px);
+  background-size: 20px 20px;
+}
+
+.funky-dots-light {
+  background-image: radial-gradient(rgba(255, 249, 238, 0.14) 1.6px, transparent 1.6px);
+  background-size: 22px 22px;
+}
+
+@keyframes vyora-wiggle {
+  0%, 100% { transform: rotate(-4deg) translateY(0px); }
+  50% { transform: rotate(4deg) translateY(-10px); }
+}
+
+.animate-wiggle {
+  animation: vyora-wiggle 5.2s ease-in-out infinite;
+}
+
+@keyframes vyora-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin-slow {
+  animation: vyora-spin-slow 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-wiggle,
+  .animate-spin-slow,
+  .animate-gradient-slow {
+    animation: none !important;
+  }
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkServerSession } from "@/lib/auth/serverAuth";
 import { profileUpdateSchema } from "@/lib/validation";
 import { isSupabaseConfigured } from "@/lib/config";
+import { awardRulePoints } from "@/lib/rewards/engine";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function PATCH(req: NextRequest) {
@@ -48,6 +49,15 @@ export async function PATCH(req: NextRequest) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  if (data.full_name && data.phone) {
+    await awardRulePoints({
+      userId: session.userId,
+      ruleId: "profile_complete",
+      description: "Profile Completed Bonus",
+      idempotencyKey: `rule:profile_complete:${session.userId}`,
+    }).catch(() => {});
   }
 
   return NextResponse.json({

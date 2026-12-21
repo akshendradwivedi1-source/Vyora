@@ -27,6 +27,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { OtpInput } from "@/components/auth/OtpInput";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { DancingTeddy } from "@/components/home/DancingTeddy";
 
 type LoginMethod = "password" | "otp";
 type OtpStep = "email" | "verify";
@@ -264,12 +265,19 @@ function LoginFormContent() {
           <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-[#C8FF2E]/15 blur-3xl" />
 
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-1.5 text-xs font-heading font-bold uppercase tracking-[0.24em] text-[#C8FF2E]">
-              <ShieldCheck className="h-3.5 w-3.5" /> Member Access
-            </span>
-            <h1 className="mt-2 font-display text-3xl font-extrabold text-white">
-              Sign in to VYORA
-            </h1>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-heading font-bold uppercase tracking-[0.24em] text-[#C8FF2E]">
+                  <ShieldCheck className="h-3.5 w-3.5" /> Member Access
+                </span>
+                <h1 className="mt-2 font-display text-3xl font-extrabold text-white">
+                  Sign in to VYORA
+                </h1>
+              </div>
+              <div className="hidden sm:block -mt-2 shrink-0">
+                <DancingTeddy mood="wave" greeting="Welcome back! 🧸" />
+              </div>
+            </div>
             <p className="mt-1.5 text-sm text-white/60">
               {nextPath === "/checkout"
                 ? "Sign in to complete your checkout. Your cart is safely saved."
