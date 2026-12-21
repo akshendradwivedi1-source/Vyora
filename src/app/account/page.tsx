@@ -18,12 +18,14 @@ import {
   Save,
   Shield,
   Trash2,
+  Upload,
   User as UserIcon,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { formatInr } from "@/lib/pricing";
 import { DancingTeddy } from "@/components/home/DancingTeddy";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { OrderRecord, SavedAddress } from "@/types";
 import type { UserCreation } from "@/types/studio";
 
@@ -40,6 +42,7 @@ export default function AccountPage() {
     supabaseEnabled,
     signOut,
     refreshProfile,
+    updateAvatarLocal,
   } = useAuth();
   const { pushToast } = useToast();
 
@@ -54,6 +57,53 @@ export default function AccountPage() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+
+  // Sync tab with ?tab= query param
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const t = new URLSearchParams(window.location.search).get("tab");
+    if (t === "orders" || t === "creations" || t === "profile" || t === "addresses") {
+      setTab(t);
+    }
+  }, []);
+
+  const handleAvatarUpload = async (file: File) => {
+    setUploadingAvatar(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/account/avatar", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        pushToast(data.error || "Could not upload profile picture.", "error");
+        return;
+      }
+      if (data.avatarUrl) {
+        updateAvatarLocal(data.avatarUrl);
+      }
+      await refreshProfile();
+      pushToast("Profile picture saved & synced to navbar!");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    setUploadingAvatar(true);
+    try {
+      const res = await fetch("/api/account/avatar", { method: "DELETE" });
+      if (!res.ok) {
+        pushToast("Could not remove profile picture.", "error");
+        return;
+      }
+      updateAvatarLocal("");
+      await refreshProfile();
+      pushToast("Profile picture removed.");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   // New address state
   const [showAddrForm, setShowAddrForm] = useState(false);
@@ -279,9 +329,12 @@ export default function AccountPage() {
         {/* Account Header */}
         <div className="flex flex-col gap-6 rounded-[32px] border border-white/10 bg-[#0D0E15] p-7 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#C8FF2E]/15 text-[#C8FF2E]">
-              <UserIcon className="h-6 w-6" />
-            </div>
+            <UserAvatar
+              src={profile?.avatarUrl}
+              name={profile?.fullName}
+              email={user?.email}
+              size="lg"
+            />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
@@ -563,9 +616,67 @@ export default function AccountPage() {
             onSubmit={handleSaveProfile}
             className="mt-8 max-w-xl space-y-5 rounded-3xl border border-white/10 bg-[#0D0E15] p-7"
           >
-            <h2 className="font-display text-2xl font-extrabold text-white">
-              Personal Details
-            </h2>
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="font-display text-2xl font-extrabold text-white">
+                Personal Details
+              </h2>
+              <span className="rounded-full bg-[#C8FF2E]/15 px-3 py-1 text-[10px] font-heading font-bold uppercase tracking-wider text-[#C8FF2E]">
+                {[
+                  Boolean(emailVerified),
+                  Boolean(fullName.trim()),
+                  Boolean(phone.trim()),
+                  Boolean(profile?.avatarUrl),
+                ].filter(Boolean).length * 25}% Complete
+              </span>
+            </div>
+
+            {/* Profile Picture Upload / Preview / Remove */}
+            <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-white/10 bg-black/35 p-5">
+              <UserAvatar
+                src={profile?.avatarUrl}
+                name={fullName || profile?.fullName}
+                email={user?.email}
+                size="xl"
+              />
+              <div className="space-y-2.5">
+                <p className="font-heading text-sm font-bold text-white">
+                  Profile Picture
+                </p>
+                <p className="text-xs text-white/50">
+                  JPG, PNG, or WebP (max 4MB). Syncs instantly to the navbar.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <label className="inline-flex items-center gap-1.5 rounded-full bg-[#C8FF2E] px-4 py-2 text-xs font-heading font-extrabold text-[#070A05] hover:bg-white transition cursor-pointer">
+                    {uploadingAvatar ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    {profile?.avatarUrl ? "Change Photo" : "Upload Photo"}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="hidden"
+                      disabled={uploadingAvatar}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) handleAvatarUpload(f);
+                      }}
+                    />
+                  </label>
+                  {profile?.avatarUrl && (
+                    <button
+                      type="button"
+                      disabled={uploadingAvatar}
+                      onClick={handleAvatarRemove}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 text-xs font-semibold text-white/80 hover:border-rose-400 hover:text-rose-300 transition cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
             <div>
               <label className="mb-1.5 block text-xs font-heading font-bold uppercase tracking-wider text-white/55">
                 Email Address (Read-only)

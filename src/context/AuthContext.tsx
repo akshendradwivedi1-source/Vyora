@@ -17,6 +17,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   refreshSession: () => Promise<Session | null>;
+  updateAvatarLocal: (avatarUrl: string) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -34,10 +35,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    const providerAvatar =
+      (activeUser.user_metadata?.avatar_url as string | undefined) ||
+      (activeUser.user_metadata?.picture as string | undefined) ||
+      "";
+
     const fallbackProfile: UserProfile = {
       id: activeUser.id,
       email: activeUser.email ?? "",
       fullName: activeUser.user_metadata?.full_name ?? "",
+      avatarUrl: providerAvatar,
       role: "customer",
     };
 
@@ -50,7 +57,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, email, full_name, phone, role, created_at")
+        .select("*")
         .eq("id", activeUser.id)
         .maybeSingle();
 
@@ -65,6 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email: data.email,
         fullName: data.full_name ?? activeUser.user_metadata?.full_name ?? "",
         phone: data.phone ?? "",
+        avatarUrl: (data as { avatar_url?: string | null }).avatar_url || providerAvatar,
         role: data.role === "admin" && isOwner ? "admin" : "customer",
         createdAt: data.created_at,
       });
@@ -157,8 +165,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    await loadProfile(user);
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) {
+      await loadProfile(user);
+      return;
+    }
+    try {
+      const { data } = await supabase.auth.getUser();
+      const freshUser = data.user ?? user;
+      if (data.user) setUser(data.user);
+      await loadProfile(freshUser);
+    } catch {
+      await loadProfile(user);
+    }
   }, [loadProfile, user]);
+
+  const updateAvatarLocal = useCallback((avatarUrl: string) => {
+    setProfile((prev) => (prev ? { ...prev, avatarUrl } : prev));
+    setUser((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        user_metadata: {
+          ...(prev.user_metadata || {}),
+          avatar_url: avatarUrl || null,
+        },
+      };
+    });
+  }, []);
 
   const refreshSession = useCallback(async (): Promise<Session | null> => {
     const supabase = createSupabaseBrowserClient();
@@ -197,6 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut,
       refreshProfile,
       refreshSession,
+      updateAvatarLocal,
     }),
     [
       user,
@@ -209,6 +244,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut,
       refreshProfile,
       refreshSession,
+      updateAvatarLocal,
     ]
   );
 

@@ -158,6 +158,7 @@ export interface UserProfile {
   email: string;
   fullName?: string;
   phone?: string;
+  avatarUrl?: string;
   role: "customer" | "admin";
   createdAt?: string;
 }
