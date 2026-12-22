@@ -28,6 +28,9 @@ export async function PATCH(
     const tagline = body.tagline !== undefined ? String(body.tagline).trim() : undefined;
     const description = body.description !== undefined ? String(body.description).trim() : undefined;
     const category = body.category !== undefined ? String(body.category).trim() : undefined;
+    const categories = Array.isArray(body.categories)
+      ? (body.categories as unknown[]).map((c) => String(c).trim()).filter(Boolean)
+      : undefined;
     const imageUrl = body.imageUrl !== undefined ? String(body.imageUrl).trim() : undefined;
 
     if (priceInr !== undefined && (!Number.isFinite(priceInr) || priceInr <= 0)) {
@@ -51,6 +54,7 @@ export async function PATCH(
         ...(tagline ? { tagline } : {}),
         ...(description ? { description } : {}),
         ...(category ? { category } : {}),
+        ...(categories !== undefined ? { categories } : {}),
         ...(imageUrl !== undefined ? { imageUrl } : {}),
         ...(stock !== undefined ? { stock } : {}),
         ...(isActive !== undefined ? { isActive } : {}),
@@ -80,6 +84,16 @@ export async function PATCH(
     if (priceInr !== undefined) patch.price_inr = priceInr;
     if (stock !== undefined) patch.stock = stock;
     if (isActive !== undefined) patch.is_active = isActive;
+
+    if (categories !== undefined) {
+      const { data: currentRow } = await admin
+        .from("products")
+        .select("theme")
+        .eq("id", id)
+        .maybeSingle();
+      const existingTheme = (currentRow?.theme as Record<string, unknown> | null) ?? {};
+      patch.theme = { ...existingTheme, shopCategories: categories };
+    }
 
     const { data, error } = await admin
       .from("products")

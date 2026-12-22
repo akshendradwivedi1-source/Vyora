@@ -178,6 +178,46 @@ export default function TrackLandingPage() {
             </div>
           )}
         </div>
+
+        {/* How Tracking Works */}
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
+          {[
+            {
+              step: "01",
+              title: "Order Confirmed",
+              desc: "Once your payment verifies server-side, your order prepares for dispatch.",
+              accent: "#C8FF2E",
+            },
+            {
+              step: "02",
+              title: "Courier & AWB Assigned",
+              desc: "Shiprocket generates your real AWB tracking number and courier details.",
+              accent: "#1FE4D4",
+            },
+            {
+              step: "03",
+              title: "Live Map & Hub Scans",
+              desc: "Follow every verified pickup, transit scan, and delivery checkpoint honestly.",
+              accent: "#FFE436",
+            },
+          ].map((item) => (
+            <div
+              key={item.step}
+              className="rounded-3xl border border-white/10 bg-[#0D0E15] p-6"
+            >
+              <span
+                className="font-display text-2xl font-extrabold"
+                style={{ color: item.accent }}
+              >
+                {item.step}
+              </span>
+              <h3 className="mt-2 font-heading text-base font-bold text-white">
+                {item.title}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-white/60">{item.desc}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

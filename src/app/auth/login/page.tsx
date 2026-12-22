@@ -27,6 +27,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/components/ui/Toast";
 import { OtpInput } from "@/components/auth/OtpInput";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { AuthShowcasePanel } from "@/components/auth/AuthShowcasePanel";
 import { DancingTeddy } from "@/components/home/DancingTeddy";
 
 type LoginMethod = "password" | "otp";
@@ -259,8 +260,9 @@ function LoginFormContent() {
 
   return (
     <div className="min-h-screen bg-[#07070B] pt-28 pb-24 flex items-center">
-      <div className="mx-auto w-full max-w-md px-4">
-        <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-[#0D0E15] p-7 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
+      <div className="mx-auto grid w-full max-w-5xl items-stretch gap-8 px-4 lg:grid-cols-2">
+        <AuthShowcasePanel mode="login" />
+        <div className="relative flex flex-col justify-center overflow-hidden rounded-[32px] border border-white/10 bg-[#0D0E15] p-7 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
           {/* Subtle ambient lime/cyan glow */}
           <div className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-[#C8FF2E]/15 blur-3xl" />
 

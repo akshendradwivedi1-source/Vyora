@@ -12,6 +12,7 @@ import {
 } from "@/lib/config";
 import { useToast } from "@/components/ui/Toast";
 import { PasswordInput } from "@/components/auth/PasswordInput";
+import { AuthShowcasePanel } from "@/components/auth/AuthShowcasePanel";
 import { DancingTeddy } from "@/components/home/DancingTeddy";
 
 function SignupFormContent() {
@@ -140,8 +141,9 @@ function SignupFormContent() {
 
   return (
     <div className="min-h-screen bg-[#07070B] pt-28 pb-24 flex items-center">
-      <div className="mx-auto w-full max-w-md px-4">
-        <div className="rounded-[32px] border border-white/10 bg-[#0D0E15] p-8 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
+      <div className="mx-auto grid w-full max-w-5xl items-stretch gap-8 px-4 lg:grid-cols-2">
+        <AuthShowcasePanel mode="signup" />
+        <div className="flex flex-col justify-center rounded-[32px] border border-white/10 bg-[#0D0E15] p-8 sm:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="text-xs font-heading font-bold uppercase tracking-[0.24em] text-[#C8FF2E]">

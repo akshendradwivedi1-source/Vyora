@@ -49,6 +49,7 @@ export interface Product {
   description: string;
   flavorNotes: string[];
   category: "Citrus" | "Berry" | "Tropical" | "Original" | string;
+  categories?: string[];
   volumeMl: number;
   caffeineMg: number;
   sugarGrams: number;

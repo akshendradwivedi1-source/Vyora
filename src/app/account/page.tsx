@@ -870,6 +870,51 @@ export default function AccountPage() {
             )}
           </div>
         )}
+
+        {/* Quick Actions Hub (fills open space purposefully on new accounts) */}
+        <section className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              href: "/drinks",
+              title: "Order Drinks",
+              desc: "Browse Citrus Blast, Berry Rush, Tropical Storm & Original.",
+              accent: "#C8FF2E",
+            },
+            {
+              href: "/rewards",
+              title: "VYORA Rewards",
+              desc: "Check points balance, tiers, referrals & redeem coupons.",
+              accent: "#FFE436",
+            },
+            {
+              href: "/studio",
+              title: "Personal Studio",
+              desc: "Customize site wallpapers or snap Photo Studio Polaroids.",
+              accent: "#1FE4D4",
+            },
+            {
+              href: "/track",
+              title: "Track Shipment",
+              desc: "View real Shiprocket hub scans and delivery timelines.",
+              accent: "#FFB8D9",
+            },
+          ].map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="group rounded-3xl border border-white/10 bg-[#0D0E15] p-5 transition hover:border-white/30"
+            >
+              <span
+                className="inline-block h-2 w-10 rounded-full"
+                style={{ backgroundColor: card.accent }}
+              />
+              <h3 className="mt-3 font-heading text-base font-bold text-white group-hover:text-[#C8FF2E] transition">
+                {card.title}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-white/55">{card.desc}</p>
+            </Link>
+          ))}
+        </section>
       </div>
     </div>
   );

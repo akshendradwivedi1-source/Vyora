@@ -35,6 +35,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { AdminRewardsTab } from "./AdminRewardsTab";
+import { getProductCategories, SHOPPING_CATEGORIES } from "@/lib/categories";
 import type { OrderRecord, OrderStatus, Product } from "@/types";
 
 interface AdminOverviewData {
@@ -852,8 +853,8 @@ export function AdminDashboardClient() {
 
       {/* Edit Product Modal */}
       {editing && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-          <form onSubmit={async (e) => { e.preventDefault(); setSaving(true); await handleQuickPatch(editing.id, { name: editing.name, tagline: editing.tagline, description: editing.description, category: editing.category, priceInr: editing.priceInr, stock: editing.stock, imageUrl: editing.imageUrl ?? "", isActive: editing.isActive }); setSaving(false); setEditing(null); }} className="w-full max-w-lg space-y-4 rounded-[32px] border border-white/15 bg-[#0D0E15] p-7">
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm overflow-y-auto">
+          <form onSubmit={async (e) => { e.preventDefault(); setSaving(true); await handleQuickPatch(editing.id, { name: editing.name, tagline: editing.tagline, description: editing.description, category: editing.category, categories: getProductCategories(editing), priceInr: editing.priceInr, stock: editing.stock, imageUrl: editing.imageUrl ?? "", isActive: editing.isActive }); setSaving(false); setEditing(null); }} className="w-full max-w-xl space-y-4 rounded-[32px] border border-white/15 bg-[#0D0E15] p-7 my-8">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-2xl font-extrabold text-white">Edit Product</h3>
               <button type="button" onClick={() => setEditing(null)} className="text-white/50 hover:text-white cursor-pointer"><X className="h-5 w-5" /></button>
@@ -865,6 +866,39 @@ export function AdminDashboardClient() {
               <input required type="number" value={editing.priceInr} onChange={(e) => setEditing({ ...editing, priceInr: Number(e.target.value) })} className="rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white" />
               <input required type="number" value={editing.stock} onChange={(e) => setEditing({ ...editing, stock: Number(e.target.value) })} className="rounded-xl border border-white/15 bg-black/40 px-4 py-2.5 text-sm text-white" />
             </div>
+
+            {/* Multi-Category Shopping Tag Picker */}
+            <div className="space-y-2 rounded-2xl border border-white/10 bg-black/35 p-4">
+              <p className="text-xs font-heading font-bold uppercase tracking-wider text-[#C8FF2E]">
+                Shopping Categories (Assign Verified Attributes)
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {SHOPPING_CATEGORIES.map((cat) => {
+                  const currentCats = getProductCategories(editing);
+                  const active = currentCats.includes(cat.slug);
+                  return (
+                    <button
+                      key={cat.slug}
+                      type="button"
+                      onClick={() => {
+                        const next = active
+                          ? currentCats.filter((c) => c !== cat.slug)
+                          : [...currentCats, cat.slug];
+                        setEditing({ ...editing, categories: next });
+                      }}
+                      className={`rounded-full px-3 py-1 text-[11px] font-heading font-bold transition cursor-pointer ${
+                        active
+                          ? "bg-[#C8FF2E] text-[#070A05]"
+                          : "border border-white/20 bg-white/5 text-white/70 hover:text-white"
+                      }`}
+                    >
+                      {cat.emoji} {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="rounded-full border border-white/20 px-5 py-2.5 text-xs font-semibold text-white cursor-pointer">Cancel</button>
               <button type="submit" disabled={saving} className="rounded-full bg-[#C8FF2E] px-6 py-2.5 font-heading text-xs font-extrabold text-[#070A05] cursor-pointer">{saving ? "Saving..." : "Save Changes"}</button>

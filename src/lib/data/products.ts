@@ -4,6 +4,12 @@ import { isSupabaseConfigured } from "@/lib/config";
 import type { Product } from "@/types";
 
 export function mapDbRowToProduct(row: Record<string, unknown>): Product {
+  const themeObj = (row.theme ?? {}) as Product["theme"] & { shopCategories?: string[] };
+  const categories = Array.isArray(row.categories)
+    ? (row.categories as string[])
+    : Array.isArray(themeObj?.shopCategories)
+    ? themeObj.shopCategories
+    : undefined;
   return {
     id: String(row.id),
     slug: String(row.slug),
@@ -13,6 +19,7 @@ export function mapDbRowToProduct(row: Record<string, unknown>): Product {
     description: String(row.description),
     flavorNotes: Array.isArray(row.flavor_notes) ? (row.flavor_notes as string[]) : [],
     category: String(row.category ?? "Citrus"),
+    categories,
     volumeMl: Number(row.volume_ml ?? 330),
     caffeineMg: Number(row.caffeine_mg ?? 140),
     sugarGrams: Number(row.sugar_grams ?? 0),

@@ -5,12 +5,15 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useToast } from "@/components/ui/Toast";
 import { DancingTeddy } from "@/components/home/DancingTeddy";
+import { INITIAL_PRODUCTS } from "@/lib/products";
 import { formatInr } from "@/lib/pricing";
 import { SITE_CONFIG } from "@/lib/config";
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, totals, hydrated } = useCart();
+  const { items, updateQuantity, removeItem, addItem, totals, hydrated } = useCart();
+  const { pushToast } = useToast();
 
   return (
     <div className="min-h-screen bg-[#FFF9EE] pt-32 pb-24 text-[#0F3526] funky-dots">
@@ -194,6 +197,76 @@ export default function CartPage() {
             </aside>
           </div>
         )}
+
+        {/* Complete Your Pack (real catalogue products) */}
+        <section className="mt-16 rounded-[36px] border-[3px] border-[#0F3526] bg-white p-6 sm:p-8 funky-shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl font-extrabold text-[#0F3526]">
+                Complete Your Pack
+              </h2>
+              <p className="text-xs font-medium text-[#0F3526]/65">
+                Quick-add another VYORA flavour to hit free shipping (₹{SITE_CONFIG.freeShippingThresholdInr}+).
+              </p>
+            </div>
+            <Link
+              href="/drinks"
+              className="text-xs font-heading font-extrabold underline hover:text-[#FF6B1A]"
+            >
+              View full catalogue →
+            </Link>
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {INITIAL_PRODUCTS.map((p) => (
+              <div
+                key={p.id}
+                className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#0F3526] bg-[#FFF9EE] p-3.5"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    className="h-10 w-7 shrink-0 rounded-lg border border-[#0F3526]"
+                    style={{
+                      background: `linear-gradient(155deg, ${p.theme.primary}, ${p.theme.secondary})`,
+                    }}
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate font-heading text-xs font-extrabold">{p.shortName}</p>
+                    <p className="text-[11px] font-bold text-[#0F3526]/60">{formatInr(p.priceInr)}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const ok = addItem(p, p.packs[0], 1);
+                    if (ok) pushToast(`${p.shortName} added to cart!`);
+                  }}
+                  className="shrink-0 rounded-full border-2 border-[#0F3526] bg-[#C8FF2E] px-3 py-1 text-[11px] font-heading font-extrabold hover:bg-[#FFE436] cursor-pointer"
+                >
+                  + Add
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Shipping & Quality Guarantees */}
+        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { title: "Free Shipping ₹599+", desc: "Fast Pan-India delivery across pincodes.", bg: "#C8FF2E" },
+            { title: "24–48h Dispatch", desc: "Tracked via Shiprocket & Google Maps.", bg: "#1FE4D4" },
+            { title: "Secure Razorpay", desc: "Server-verified UPI, Card & Netbanking.", bg: "#FFE436" },
+            { title: "100% Recyclable", desc: "Slim 330ml brushed aluminum cans.", bg: "#FFB8D9" },
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="rounded-3xl border-2 border-[#0F3526] p-5 funky-shadow-sm"
+              style={{ backgroundColor: item.bg }}
+            >
+              <p className="font-display text-base font-extrabold text-[#0F3526]">{item.title}</p>
+              <p className="mt-1 text-xs font-medium text-[#0F3526]/80">{item.desc}</p>
+            </div>
+          ))}
+        </section>
       </div>
     </div>
   );

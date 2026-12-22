@@ -2,6 +2,7 @@ import React from "react";
 import { INITIAL_PRODUCTS } from "@/lib/products";
 import { HeroSection } from "@/components/home/HeroSection";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
+import { ShopByCategorySection } from "@/components/home/ShopByCategorySection";
 import { BrandStorySection } from "@/components/home/BrandStorySection";
 import { IngredientsSection } from "@/components/home/IngredientsSection";
 import { LifestyleSection } from "@/components/home/LifestyleSection";
@@ -65,6 +66,7 @@ export default async function HomePage() {
     <>
       <HeroSection products={products} />
       <ProductShowcase products={products} />
+      <ShopByCategorySection products={products} />
       <BrandStorySection />
       <IngredientsSection />
       <LifestyleSection />
