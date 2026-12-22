@@ -9,11 +9,11 @@ import { SITE_CONFIG } from "@/lib/config";
 export function Footer() {
   return (
     <motion.footer
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 1, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-      className="relative bg-[#0F3526] text-[#FFF9EE] funky-dots-light"
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+      className="relative z-10 bg-[#0F3526] text-[#FFF9EE] funky-dots-light"
     >
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
